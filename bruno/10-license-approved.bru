@@ -1,0 +1,25 @@
+meta {
+  name: PATCH license received->approved (5/5 ready)
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/business_license
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"approved","version":{{vLic}}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.readiness.approved: eq 5
+  res.body.readiness.ready: eq true
+}
+
+script:post-response {
+  bru.setVar("vLic", res.body.document.version);
+}

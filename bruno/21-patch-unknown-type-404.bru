@@ -1,0 +1,19 @@
+meta {
+  name: PATCH unknown type -> 404
+  type: http
+  seq: 21
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/passport
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"approved","version":0}
+}
+
+assert {
+  res.status: eq 404
+}

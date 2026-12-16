@@ -1,0 +1,20 @@
+meta {
+  name: List: 3/5, 5/5, 0/5
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/applications
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body[0].readiness.approved: eq 3
+  res.body[0].readiness.ready: eq false
+  res.body[1].readiness.approved: eq 5
+  res.body[1].readiness.ready: eq true
+  res.body[2].readiness.approved: eq 0
+  res.body[2].readiness.ready: eq false
+}

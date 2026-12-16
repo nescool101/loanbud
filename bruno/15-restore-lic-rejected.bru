@@ -1,0 +1,23 @@
+meta {
+  name: Restore license: rejected
+  type: http
+  seq: 15
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/business_license
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"rejected","version":{{vLic}}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  bru.setVar("vLic", res.body.document.version);
+}

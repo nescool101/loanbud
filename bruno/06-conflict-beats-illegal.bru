@@ -1,0 +1,20 @@
+meta {
+  name: 409 beats 422
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/balance_sheet
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"missing","version":9999}
+}
+
+assert {
+  res.status: eq 409
+  res.body.status: eq 409
+}

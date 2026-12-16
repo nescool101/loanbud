@@ -1,0 +1,19 @@
+meta {
+  name: PATCH unknown app -> 404
+  type: http
+  seq: 20
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_999/documents/balance_sheet
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"approved","version":0}
+}
+
+assert {
+  res.status: eq 404
+}

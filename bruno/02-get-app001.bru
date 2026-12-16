@@ -1,0 +1,25 @@
+meta {
+  name: Get app_001
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/applications/app_001
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.documents.length: eq 5
+  res.body.readiness.approved: eq 3
+  res.body.readiness.ready: eq false
+  res.body.documents[3].allowedNext.length: eq 2
+  res.body.documents[4].allowedNext[0]: eq received
+}
+
+script:post-response {
+  const d = res.body.documents;
+  bru.setVar("vBs", d.find(x => x.type === "balance_sheet").version);
+  bru.setVar("vLic", d.find(x => x.type === "business_license").version);
+}

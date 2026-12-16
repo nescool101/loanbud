@@ -1,0 +1,15 @@
+meta {
+  name: List: app_001 now ready
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{baseUrl}}/api/applications
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body[0].readiness.ready: eq true
+}

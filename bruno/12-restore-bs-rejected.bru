@@ -1,0 +1,23 @@
+meta {
+  name: Restore balance: rejected
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/balance_sheet
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"rejected","version":{{vBs}}}
+}
+
+assert {
+  res.status: eq 200
+}
+
+script:post-response {
+  bru.setVar("vBs", res.body.document.version);
+}

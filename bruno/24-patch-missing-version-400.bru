@@ -1,0 +1,19 @@
+meta {
+  name: PATCH missing version -> 400
+  type: http
+  seq: 24
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/balance_sheet
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"approved"}
+}
+
+assert {
+  res.status: eq 400
+}

@@ -1,0 +1,16 @@
+meta {
+  name: Get app_003 not ready
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/api/applications/app_003
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.readiness.approved: eq 0
+  res.body.readiness.ready: eq false
+}
