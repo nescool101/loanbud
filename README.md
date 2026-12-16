@@ -7,7 +7,7 @@ Loan document readiness tracker. Spring Boot 4.2, Java 25, Spring Web/Data JPA/V
 source ~/.sdkman/bin/sdkman-init.sh && sdk env install   # Java 25.0.4-tem (.sdkmanrc)
 mvn verify                   # tests + JaCoCo gate (>= 80% line coverage, fails build)
 mvn spring-boot:run          # http://localhost:8431  (UI), /swagger-ui.html (API docs)
-bru run bruno --env local    # API smoke suite (server must be running on 8431, fresh ./data)
+(cd bruno && bru run --env local)   # API suite; server on 8431, rerunnable (restores state)
 ```
 Data is stored in `./data/loanready` (gitignored). Delete `./data` to reseed. Seed runs only when the DB is empty.
 

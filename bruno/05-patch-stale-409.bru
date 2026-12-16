@@ -1,0 +1,20 @@
+meta {
+  name: PATCH stale version -> 409
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/balance_sheet
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"rejected","version":{{vBs}}}
+}
+
+assert {
+  res.status: eq 409
+  res.body.status: eq 409
+}

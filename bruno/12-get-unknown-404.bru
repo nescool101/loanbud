@@ -1,0 +1,15 @@
+meta {
+  name: GET unknown app -> 404
+  type: http
+  seq: 12
+}
+
+get {
+  url: {{baseUrl}}/api/applications/app_999
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.status: eq 404
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Restore license requested -> 3/5
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/business_license
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"requested","version":{{vLicNew}}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.readiness.approved: eq 3
+  res.body.readiness.ready: eq false
+}

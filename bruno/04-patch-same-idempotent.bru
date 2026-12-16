@@ -1,0 +1,21 @@
+meta {
+  name: PATCH same status idempotent, no bump
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/balance_sheet
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"approved","version":{{vBsNew}}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.document.version: eq {{vBsNew}}
+  res.body.readiness.approved: eq 4
+}
