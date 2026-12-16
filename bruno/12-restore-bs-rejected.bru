@@ -1,7 +1,7 @@
 meta {
-  name: Restore balance_sheet received
+  name: Restore balance: rejected
   type: http
-  seq: 8
+  seq: 12
 }
 
 patch {
@@ -11,10 +11,13 @@ patch {
 }
 
 body:json {
-  {"status":"received","version":{{vBsNew}}}
+  {"status":"rejected","version":{{vBs}}}
 }
 
 assert {
   res.status: eq 200
-  res.body.readiness.approved: eq 4
+}
+
+script:post-response {
+  bru.setVar("vBs", res.body.document.version);
 }

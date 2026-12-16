@@ -1,7 +1,7 @@
 meta {
-  name: PATCH missing status -> 400
+  name: PATCH stale version -> 409
   type: http
-  seq: 16
+  seq: 5
 }
 
 patch {
@@ -11,9 +11,10 @@ patch {
 }
 
 body:json {
-  {"version":0}
+  {"status":"rejected","version":9999}
 }
 
 assert {
-  res.status: eq 400
+  res.status: eq 409
+  res.body.status: eq 409
 }

@@ -1,0 +1,20 @@
+meta {
+  name: PATCH license requested->approved -> 422
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/business_license
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"approved","version":{{vLic}}}
+}
+
+assert {
+  res.status: eq 422
+  res.body.allowedNext[0]: eq received
+}

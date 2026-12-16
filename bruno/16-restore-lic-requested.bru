@@ -1,7 +1,7 @@
 meta {
-  name: Restore license requested -> 3/5
+  name: Restore license: requested (3/5)
   type: http
-  seq: 9
+  seq: 16
 }
 
 patch {
@@ -11,11 +11,15 @@ patch {
 }
 
 body:json {
-  {"status":"requested","version":{{vLicNew}}}
+  {"status":"requested","version":{{vLic}}}
 }
 
 assert {
   res.status: eq 200
   res.body.readiness.approved: eq 3
   res.body.readiness.ready: eq false
+}
+
+script:post-response {
+  bru.setVar("vLic", res.body.document.version);
 }

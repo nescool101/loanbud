@@ -1,4 +1,3 @@
-const STATUSES = ['missing', 'requested', 'received', 'approved', 'rejected'];
 const app = document.getElementById('app'), msg = document.getElementById('msg');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const label = s => s.replaceAll('_', ' ');
@@ -28,7 +27,7 @@ async function detail(id) {
     <p>${esc(a.applicant)} · $${Number(a.loanAmount).toLocaleString()} · ${label(a.status)}</p>
     <table><tr><th>Document</th><th>Status</th></tr>` +
     d.documents.map(x => `<tr><td>${label(x.type)}</td><td><select data-type="${x.type}" data-version="${x.version}" data-current="${x.status}">
-      ${STATUSES.map(s => `<option${s === x.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('') + '</table>';
+      ${[x.status, ...x.allowedNext].map(s => `<option${s === x.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('') + '</table>';
   app.querySelectorAll('select').forEach(sel => sel.onchange = async () => {
     try {
       await api(`/api/applications/${encodeURIComponent(id)}/documents/${sel.dataset.type}`, {
@@ -37,7 +36,7 @@ async function detail(id) {
       });
       toast('Saved');
     } catch (e) {
-      toast(e.status === 409 ? 'Someone else changed this document. Reloaded latest.' : 'Error: ' + e.message);
+      toast(e.status === 409 ? 'Someone else changed this document. Reloaded latest.' : e.status === 422 ? 'Not allowed: ' + e.message : 'Error: ' + e.message);
     }
     await detail(id); // always re-render from server state
   });

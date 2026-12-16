@@ -6,6 +6,9 @@ import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.ErrorResponseException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class LoanService {
     public record Summary(String id, String businessName, String applicant, BigDecimal loanAmount, String status, Readiness readiness) {}
-    public record DocView(DocumentType type, DocumentStatus status, Long version, Instant updatedAt) {}
+    public record DocView(DocumentType type, DocumentStatus status, List<DocumentStatus> allowedNext, Long version, Instant updatedAt) {}
     public record Detail(Summary application, List<DocView> documents, Readiness readiness) {}
     public record Updated(DocView document, Readiness readiness) {}
 
@@ -51,6 +54,12 @@ public class LoanService {
         if (doc.version != version)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Version conflict: current is " + doc.version);
         if (doc.status != status) { // same status = idempotent no-op, no version bump
+            if (!doc.status.allowedNext().contains(status)) {
+                var pd = ProblemDetail.forStatusAndDetail(HttpStatusCode.valueOf(422),
+                        "Illegal transition " + doc.status + " -> " + status + ". Allowed: " + doc.status.allowedNext());
+                pd.setProperty("allowedNext", doc.status.allowedNext());
+                throw new ErrorResponseException(HttpStatusCode.valueOf(422), pd, null);
+            }
             doc.status = status;
             doc.updatedAt = Instant.now();
             docs.saveAndFlush(doc); // flush -> optimistic lock check inside the tx
@@ -66,5 +75,5 @@ public class LoanService {
         return new Summary(a.id, a.businessName, a.applicant, a.loanAmount, a.status, readiness.compute(d));
     }
 
-    private static DocView view(DocumentRecord d) { return new DocView(d.type, d.status, d.version, d.updatedAt); }
+    private static DocView view(DocumentRecord d) { return new DocView(d.type, d.status, d.status.allowedNext(), d.version, d.updatedAt); }
 }

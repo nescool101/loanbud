@@ -29,31 +29,32 @@ class ConcurrencyTest extends IntegrationBase {
     @Test void sameDocSameVersionOneWinner() throws Exception {
         int n = 20;
         var tasks = new ArrayList<Callable<Integer>>();
-        // different target statuses so every request is a real change
-        var statuses = List.of("approved", "rejected", "received", "requested");
-        for (int i = 0; i < n; i++) { var s = statuses.get(i % 4); tasks.add(() -> doPatch("app_003", "bank_statements", s, 0)); }
+        // received -> approved|rejected, both legal, so a loser is always 409 (never 422)
+        var statuses = List.of("approved", "rejected");
+        for (int i = 0; i < n; i++) { var s = statuses.get(i % 2); tasks.add(() -> doPatch("app_001", "balance_sheet", s, 0)); }
         var codes = runAll(tasks);
         assertEquals(1, codes.stream().filter(c -> c == 200).count(), codes.toString());
         assertEquals(n - 1, codes.stream().filter(c -> c == 409).count(), codes.toString());
-        assertEquals(1L, docs.findByApplicationIdAndType("app_003", DocumentType.bank_statements).orElseThrow().version);
+        assertEquals(1L, docs.findByApplicationIdAndType("app_001", DocumentType.balance_sheet).orElseThrow().version);
     }
 
     @Test void sameDocSameStatusSameVersionOneWinner() throws Exception {
         var tasks = new ArrayList<Callable<Integer>>();
-        for (int i = 0; i < 20; i++) tasks.add(() -> doPatch("app_003", "bank_statements", "approved", 0));
+        for (int i = 0; i < 20; i++) tasks.add(() -> doPatch("app_001", "balance_sheet", "approved", 0));
         var codes = runAll(tasks);
         assertEquals(1, codes.stream().filter(c -> c == 200).count(), codes.toString());
     }
 
     @Test void differentDocsAllSucceed() throws Exception {
         var tasks = new ArrayList<Callable<Integer>>();
-        for (var t : DocumentType.values()) tasks.add(() -> doPatch("app_003", t.name(), "approved", 0));
+        for (var t : DocumentType.values()) tasks.add(() -> doPatch("app_002", t.name(), "rejected", 0));
         tasks.add(() -> doPatch("app_001", "balance_sheet", "approved", 0));
-        tasks.add(() -> doPatch("app_001", "business_license", "approved", 0));
+        tasks.add(() -> doPatch("app_001", "business_license", "received", 0));
         var codes = runAll(tasks);
         assertTrue(codes.stream().allMatch(c -> c == 200), codes.toString());
-        for (var id : List.of("app_001", "app_003"))
-            mvc.perform(get("/api/applications/" + id)).andExpect(jsonPath("$.readiness.approved").value(5))
-                    .andExpect(jsonPath("$.readiness.ready").value(true));
+        mvc.perform(get("/api/applications/app_002")).andExpect(jsonPath("$.readiness.approved").value(0))
+                .andExpect(jsonPath("$.readiness.ready").value(false));
+        mvc.perform(get("/api/applications/app_001")).andExpect(jsonPath("$.readiness.approved").value(4))
+                .andExpect(jsonPath("$.readiness.ready").value(false));
     }
 }

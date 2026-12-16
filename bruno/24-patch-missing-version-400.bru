@@ -1,7 +1,7 @@
 meta {
-  name: PATCH stale version -> 409
+  name: PATCH missing version -> 400
   type: http
-  seq: 5
+  seq: 24
 }
 
 patch {
@@ -11,10 +11,9 @@ patch {
 }
 
 body:json {
-  {"status":"rejected","version":{{vBs}}}
+  {"status":"approved"}
 }
 
 assert {
-  res.status: eq 409
-  res.body.status: eq 409
+  res.status: eq 400
 }

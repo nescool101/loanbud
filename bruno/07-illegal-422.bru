@@ -1,0 +1,22 @@
+meta {
+  name: PATCH approved->received -> 422
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/applications/app_001/documents/balance_sheet
+  body: json
+  auth: none
+}
+
+body:json {
+  {"status":"received","version":{{vBs}}}
+}
+
+assert {
+  res.status: eq 422
+  res.body.status: eq 422
+  res.body.allowedNext.length: eq 1
+  res.body.allowedNext[0]: eq rejected
+}

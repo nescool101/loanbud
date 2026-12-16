@@ -14,6 +14,8 @@ assert {
   res.body.documents.length: eq 5
   res.body.readiness.approved: eq 3
   res.body.readiness.ready: eq false
+  res.body.documents[3].allowedNext.length: eq 2
+  res.body.documents[4].allowedNext[0]: eq received
 }
 
 script:post-response {

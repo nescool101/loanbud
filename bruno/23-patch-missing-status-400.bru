@@ -1,7 +1,7 @@
 meta {
-  name: PATCH invalid status -> 400
+  name: PATCH missing status -> 400
   type: http
-  seq: 15
+  seq: 23
 }
 
 patch {
@@ -11,10 +11,9 @@ patch {
 }
 
 body:json {
-  {"status":"bogus","version":0}
+  {"version":0}
 }
 
 assert {
   res.status: eq 400
-  res.body.status: eq 400
 }

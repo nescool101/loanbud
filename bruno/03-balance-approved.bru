@@ -1,5 +1,5 @@
 meta {
-  name: PATCH balance_sheet approved -> 4/5
+  name: PATCH balance_sheet received->approved (4/5)
   type: http
   seq: 3
 }
@@ -17,10 +17,11 @@ body:json {
 assert {
   res.status: eq 200
   res.body.document.status: eq approved
+  res.body.document.allowedNext[0]: eq rejected
   res.body.readiness.approved: eq 4
   res.body.readiness.ready: eq false
 }
 
 script:post-response {
-  bru.setVar("vBsNew", res.body.document.version);
+  bru.setVar("vBs", res.body.document.version);
 }

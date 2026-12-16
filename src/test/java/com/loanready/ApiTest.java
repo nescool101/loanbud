@@ -42,9 +42,10 @@ class ApiTest extends IntegrationBase {
                 .andExpect(jsonPath("$.document.version").value(1))
                 .andExpect(jsonPath("$.readiness.approved").value(4))
                 .andExpect(jsonPath("$.readiness.ready").value(false));
-        doPatch("app_001", "business_license", "{\"status\":\"approved\",\"version\":0}").andExpect(status().isOk())
+        doPatch("app_001", "business_license", "{\"status\":\"received\",\"version\":0}").andExpect(status().isOk());
+        doPatch("app_001", "business_license", "{\"status\":\"approved\",\"version\":1}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.readiness.ready").value(true));
-        // any-to-any: approved -> rejected drops readiness
+        // approved -> rejected drops readiness
         doPatch("app_002", "bank_statements", "{\"status\":\"rejected\",\"version\":0}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.readiness.approved").value(4))
                 .andExpect(jsonPath("$.readiness.ready").value(false));
